@@ -19,3 +19,24 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+subprojects { subproject ->
+    if (subproject.plugins.hasPlugin("com.android.library") ||
+        subproject.plugins.hasPlugin("com.android.application")) {
+
+        // Just log current values to verify
+        println "Project: ${subproject.name} compileSdkVersion: ${subproject.android.compileSdkVersion}"
+
+        // ✅ No compileSdkVersion changes here, or Gradle 8+ will throw an error
+        if (subproject.android.hasProperty("defaultConfig")) {
+            if (subproject.android.defaultConfig.minSdkVersion.apiLevel < rootProject.ext.minSdkVersion) {
+                subproject.android.defaultConfig.minSdkVersion rootProject.ext.minSdkVersion
+            }
+            if (subproject.android.defaultConfig.targetSdkVersion.apiLevel < rootProject.ext.targetSdkVersion) {
+                subproject.android.defaultConfig.targetSdkVersion rootProject.ext.targetSdkVersion
+            }
+        }
+    }
+}
+
+
